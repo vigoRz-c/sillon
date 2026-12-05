@@ -17,7 +17,7 @@ windows-core = "0.62"
 windows-future = "0.3"
 
 [dependencies.windows]
-version = "0.62"
+version = "0.101"
 features = [
   "Foundation",
   "Foundation_Collections",
