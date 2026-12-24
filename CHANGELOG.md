@@ -10,6 +10,7 @@ All notable changes to Sillon. Format based on [Keep a Changelog](https://keepac
 ### Internal
 - Type checking: the `moduleResolution` option removed by TypeScript 7 is gone from `jsconfig.json` (same checks with TypeScript 5.9).
 - CI: the dependency audits run on Linux, because the GitHub Windows image no longer has the `unzip` needed to install `cargo-audit`.
+- Native helper: `windows` crate updated from 0.62 to 0.101 (with `windows-core` and `windows-future`). Building it now needs Rust 1.85 or later.
 
 ## [0.5.0] - 2026-11-24
 
