@@ -88,7 +88,9 @@ jobs:
 
   audit:
     name: Audits de dépendances
-    runs-on: windows-2025
+    # Linux: the audits only read the lock files, and the Windows image no longer
+    # has the unzip that install-action needs to install cargo-audit.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
       ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
