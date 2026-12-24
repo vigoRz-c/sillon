@@ -4,6 +4,13 @@ All notable changes to Sillon. Format based on [Keep a Changelog](https://keepac
 
 ## [Unreleased]
 
+### Security
+- Native helper: `serde_json` updated to 1.0.157, which fixes two known vulnerabilities (RUSTSEC-2026-0649 and RUSTSEC-2026-0650).
+
+### Internal
+- Type checking: the `moduleResolution` option removed by TypeScript 7 is gone from `jsconfig.json` (same checks with TypeScript 5.9).
+- CI: the dependency audits run on Linux, because the GitHub Windows image no longer has the `unzip` needed to install `cargo-audit`.
+
 ## [0.5.0] - 2026-11-24
 
 Ctrl+Alt shortcuts for almost everything, Sillon in English with a French translation, and a karaoke that shows what comes next.
