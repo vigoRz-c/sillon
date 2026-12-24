@@ -271,7 +271,7 @@ fn fetch_cover(props: &Props) -> Option<(String, Vec<u8>)> {
     let thumb = props.Thumbnail().ok()?;
     let stream = wait(&thumb.OpenReadAsync().ok()?, COVER_TIMEOUT).ok()?;
     let size = cover_size(stream.Size().ok()?)?;
-    let mime = clean_mime(&stream.ContentType().map(|h| h.to_string()).unwrap_or_default());
+    let mime = clean_mime(&stream.ContentType().map(|h| h.to_string_lossy()).unwrap_or_default());
     let reader = DataReader::CreateDataReader(&stream).ok()?;
     wait(&reader.LoadAsync(size).ok()?, COVER_TIMEOUT).ok()?;
     let mut buf = vec![0u8; size as usize];
@@ -404,7 +404,7 @@ impl State {
                 for s in list {
                     let id = s
                         .SourceAppUserModelId()
-                        .map(|h| h.to_string().to_lowercase())
+                        .map(|h| h.to_string_lossy().to_lowercase())
                         .unwrap_or_default();
                     if preferred.is_none() && id.contains(&self.prefer) {
                         preferred = Some(s);
@@ -477,7 +477,10 @@ impl State {
             _ => return,
         };
         let result = started.map_err(|e| e.message()).and_then(|op| wait(&op, CMD_TIMEOUT));
-        let app = s.SourceAppUserModelId().map(|h| h.to_string()).unwrap_or_default();
+        let app = s
+            .SourceAppUserModelId()
+            .map(|h| h.to_string_lossy())
+            .unwrap_or_default();
         match result {
             Ok(true) => emit(&json!({ "type": "cmd", "cmd": name, "ok": true, "app": app })),
             Ok(false) => emit(&json!({
@@ -559,7 +562,10 @@ impl State {
             }
             return;
         };
-        let app = s.SourceAppUserModelId().map(|h| h.to_string()).unwrap_or_default();
+        let app = s
+            .SourceAppUserModelId()
+            .map(|h| h.to_string_lossy())
+            .unwrap_or_default();
         self.subscribe(&s);
         let Ok(props) = s
             .TryGetMediaPropertiesAsync()
@@ -569,17 +575,17 @@ impl State {
             self.skip_due_cover_check();
             return;
         };
-        let title = props.Title().map(|h| h.to_string()).unwrap_or_default();
-        let artist = props.Artist().map(|h| h.to_string()).unwrap_or_default();
-        let album = props.AlbumTitle().map(|h| h.to_string()).unwrap_or_default();
+        let title = props.Title().map(|h| h.to_string_lossy()).unwrap_or_default();
+        let artist = props.Artist().map(|h| h.to_string_lossy()).unwrap_or_default();
+        let album = props.AlbumTitle().map(|h| h.to_string_lossy()).unwrap_or_default();
         let key = format!("{app}|{title}|{artist}");
         let status = status_name(&s);
         let (pos, dur, updated) = match s.GetTimelineProperties() {
             Ok(tl) => {
-                let p = tl.Position().map_or(0, |t| t.Duration);
-                let a = tl.StartTime().map_or(0, |t| t.Duration);
-                let b = tl.EndTime().map_or(0, |t| t.Duration);
-                let u = tl.LastUpdatedTime().map_or(0, |d| unix_ms(d.UniversalTime));
+                let p = tl.Position().map_or(0, |t| t.duration);
+                let a = tl.StartTime().map_or(0, |t| t.duration);
+                let b = tl.EndTime().map_or(0, |t| t.duration);
+                let u = tl.LastUpdatedTime().map_or(0, |d| unix_ms(d.universal_time));
                 (secs(p), secs(b.saturating_sub(a).max(0)), u)
             }
             Err(_) => (0.0, 0.0, 0),
